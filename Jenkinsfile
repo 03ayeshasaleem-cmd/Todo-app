@@ -16,13 +16,13 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                sh 'python -m pip install -r requirements.txt' 
+                bat ' "C:\Users\Lenovo\AppData\Local\Microsoft\WindowsApps\python.exe" -m pip install -r requirements.txt' 
             }
         }
 
         stage('Run Tests') {
             steps {
-                sh 'pytest -v'
+                bat ' "C:\Users\Lenovo\AppData\Local\Microsoft\WindowsApps\python.exe" -m pytest -v'
             }
         }
 
