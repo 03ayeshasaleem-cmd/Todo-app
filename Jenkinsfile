@@ -59,14 +59,16 @@ pipeline {
 
         stage('Deploy to Kubernetes') {
             steps {
-                bat '''
-                    "%KUBECTL_PATH%" apply -f k8s/configmap.yaml --insecure-skip-tls-verify
-                    "%KUBECTL_PATH%" apply -f k8s/secret.yaml --insecure-skip-tls-verify
-                    "%KUBECTL_PATH%" set image deployment/todo-app todo-app=%DOCKER_IMAGE%:%BUILD_NUMBER% --insecure-skip-tls-verify
-                    "%KUBECTL_PATH%" apply -f k8s/service.yaml --insecure-skip-tls-verify
-                    "%KUBECTL_PATH%" apply -f k8s/ingress.yaml --insecure-skip-tls-verify
-                    "%KUBECTL_PATH%" rollout status deployment/todo-app --insecure-skip-tls-verify
-                '''
+                withCredentials([file(credentialsId: 'kubeconfig-file', variable: 'KUBECONFIG')]) {
+                    bat '''
+                        "%KUBECTL_PATH%" apply -f k8s/configmap.yaml --validate=false
+                        "%KUBECTL_PATH%" apply -f k8s/secret.yaml --validate=false
+                        "%KUBECTL_PATH%" set image deployment/todo-app todo-app=%DOCKER_IMAGE%:%BUILD_NUMBER%
+                        "%KUBECTL_PATH%" apply -f k8s/service.yaml --validate=false
+                        "%KUBECTL_PATH%" apply -f k8s/ingress.yaml --validate=false
+                        "%KUBECTL_PATH%" rollout status deployment/todo-app
+                    '''
+                }
             }
         }
     }
