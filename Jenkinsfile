@@ -4,6 +4,8 @@ pipeline {
 
     environment {
         DOCKER_IMAGE = "03ayesha/todo-app"
+        PYTHON_PATH = "C:\\Users\\Lenovo\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe"
+        DOCKER_PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe"
     }
 
     stages {
@@ -16,19 +18,19 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                sh 'python -m pip install -r requirements.txt' 
+                bat "\"${PYTHON_PATH}\" -m pip install -r requirements.txt"
             }
         }
 
         stage('Run Tests') {
             steps {
-                sh 'pytest -v'
+                bat "\"${PYTHON_PATH}\" -m pytest -v"
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t ${DOCKER_IMAGE}:${BUILD_NUMBER} .'
+                bat "\"${DOCKER_PATH}\" build --provenance=false -t %DOCKER_IMAGE%:%BUILD_NUMBER% ."
             }
         }
 
@@ -41,18 +43,29 @@ pipeline {
                         passwordVariable: 'DOCKER_PASSWORD'
                     )
                 ]) {
-                    sh '''
-                        echo "$DOCKER_PASSWORD" | docker login \
-                        -u "$DOCKER_USERNAME" \
-                        --password-stdin
-                    '''
+                    bat """
+                        echo %DOCKER_PASSWORD% | "${DOCKER_PATH}" login -u "%DOCKER_USERNAME%" --password-stdin
+                    """
                 }
             }
         }
 
         stage('Push Docker Image') {
             steps {
-                sh 'docker push ${DOCKER_IMAGE}:${BUILD_NUMBER}'
+                bat "\"${DOCKER_PATH}\" push %DOCKER_IMAGE%:%BUILD_NUMBER%"
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                bat '''
+                    kubectl apply -f k8s/configmap.yaml
+                    kubectl apply -f k8s/secret.yaml
+                    kubectl set image deployment/todo-app todo-app=%DOCKER_IMAGE%:%BUILD_NUMBER%
+                    kubectl apply -f k8s/service.yaml
+                    kubectl apply -f k8s/ingress.yaml
+                    kubectl rollout status deployment/todo-app
+                '''
             }
         }
     }
