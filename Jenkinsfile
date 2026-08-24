@@ -6,6 +6,7 @@ pipeline {
         DOCKER_IMAGE = "03ayesha/todo-app"
         PYTHON_PATH = "C:\\Users\\Lenovo\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe"
         DOCKER_PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe"
+        KUBECTL_PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin\\kubectl.exe"
     }
 
     stages {
@@ -59,12 +60,12 @@ pipeline {
         stage('Deploy to Kubernetes') {
             steps {
                 bat '''
-                    kubectl apply -f k8s/configmap.yaml
-                    kubectl apply -f k8s/secret.yaml
-                    kubectl set image deployment/todo-app todo-app=%DOCKER_IMAGE%:%BUILD_NUMBER%
-                    kubectl apply -f k8s/service.yaml
-                    kubectl apply -f k8s/ingress.yaml
-                    kubectl rollout status deployment/todo-app
+                    "%KUBECTL_PATH%" apply -f k8s/configmap.yaml
+                    "%KUBECTL_PATH%" apply -f k8s/secret.yaml
+                    "%KUBECTL_PATH%" set image deployment/todo-app todo-app=%DOCKER_IMAGE%:%BUILD_NUMBER%
+                    "%KUBECTL_PATH%" apply -f k8s/service.yaml
+                    "%KUBECTL_PATH%" apply -f k8s/ingress.yaml
+                    "%KUBECTL_PATH%" rollout status deployment/todo-app
                 '''
             }
         }
