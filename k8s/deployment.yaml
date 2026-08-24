@@ -1,40 +1,54 @@
 apiVersion: apps/v1
-
 kind: Deployment
-
 metadata:
   name: todo-app
-
 spec:
-
   replicas: 2
-
   selector:
     matchLabels:
       app: todo-app
-
   template:
-
     metadata:
       labels:
         app: todo-app
-
     spec:
-
       containers:
-
         - name: todo-app
-
           image: 03ayesha/todo-app:17
-
           ports:
             - containerPort: 5000
-      
+          env:
+            - name: APP_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: todo-config
+                  key: APP_NAME
+            - name: APP_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: todo-config
+                  key: APP_ENV
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: todo-secret
+                  key: SECRET_KEY
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 5
           resources:
             requests:
               cpu: "100m"
               memory: "128Mi"
-
             limits:
               cpu: "500m"
               memory: "256Mi"
