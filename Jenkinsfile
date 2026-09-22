@@ -56,16 +56,14 @@ pipeline {
 
         stage('Deploy to Kubernetes') {
             steps {
-                
-                    sh '''
-                        kubectl apply -f k8s/configmap.yaml --validate=false
-                        kubectl apply -f k8s/secret.yaml --validate=false
-                        kubectl set image deployment/todo-app todo-app=${DOCKER_IMAGE}:${BUILD_NUMBER}
-                        kubectl apply -f k8s/service.yaml --validate=false
-                        kubectl apply -f k8s/ingress.yaml --validate=false
-                        kubectl rollout status deployment/todo-app
-                    '''
-                }
+                sh '''
+                    kubectl apply -f k8s/configmap.yaml --validate=false
+                    kubectl apply -f k8s/secret.yaml --validate=false
+                    kubectl set image deployment/todo-app todo-app=${DOCKER_IMAGE}:${BUILD_NUMBER}
+                    kubectl apply -f k8s/service.yaml --validate=false
+                    kubectl apply -f k8s/ingress.yaml --validate=false
+                    kubectl rollout status deployment/todo-app
+                '''
             }
         }
     }
