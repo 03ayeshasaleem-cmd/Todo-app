@@ -56,7 +56,7 @@ pipeline {
 
         stage('Deploy to Kubernetes') {
             steps {
-                withCredentials([file(credentialsId: 'kubeconfig-file', variable: 'KUBECONFIG')]) {
+                
                     sh '''
                         kubectl apply -f k8s/configmap.yaml --validate=false
                         kubectl apply -f k8s/secret.yaml --validate=false
