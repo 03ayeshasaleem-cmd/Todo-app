@@ -57,9 +57,6 @@ pipeline {
         stage('Deploy to Kubernetes') {
             steps {
                 sh '''
-                    echo "Loading Docker Image into Kind Cluster..."
-                    kind load docker-image ${DOCKER_IMAGE}:${BUILD_NUMBER} --name todo-cluster || true
-
                     kubectl apply -f k8s/configmap.yaml --validate=false
                     kubectl apply -f k8s/secret.yaml --validate=false
                     kubectl set image deployment/todo-app todo-app=${DOCKER_IMAGE}:${BUILD_NUMBER}
