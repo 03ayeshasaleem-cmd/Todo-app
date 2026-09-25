@@ -20,13 +20,13 @@ def add_todo():
     todo = request.form.get("todo")
     if todo:
         todos.append(todo)
-    return redirect(url_for('index'), code=303)
+    return redirect(url_for('index'))
 
 @app.route("/delete/<int:index>", methods=["POST", "GET"])
 def delete_todo(index):
     if 0 <= index < len(todos):
         todos.pop(index)
-    return redirect(url_for('index'), code=303)
+    return redirect(url_for('index'))
 
 @app.route("/health")
 def health():
